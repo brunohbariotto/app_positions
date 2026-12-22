@@ -1,5 +1,7 @@
 numpy==1.26.4
 pandas==2.2.2
+# PyArrow >=26 requires NumPy >=2; keep compatibility with NumPy 1.26.4.
+pyarrow==23.0.0
 scipy==1.11.4
 statsmodels==0.14.2
 scikit-learn==1.4.2
