@@ -9,7 +9,8 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 from plangoogle import PlanGoogle
-from authentication import render_authentication
+# Login temporariamente desativado para permitir acesso direto ao aplicativo.
+# from authentication import render_authentication
 from datetime import datetime, date
 import base64
 import importlib.util
@@ -184,9 +185,13 @@ def show_main_page():
         pg.fundamentos()
 
 
-if render_authentication(PlanGoogle):
-    # Protected spreadsheet data is only loaded after authentication.
-    gog = PlanGoogle()
-    show_main_page()
-else:
-    pg.curriculo()
+# Fluxo de login preservado para reativar quando necessario.
+# if render_authentication(PlanGoogle):
+#     gog = PlanGoogle()
+#     show_main_page()
+# else:
+#     pg.curriculo()
+
+# Acesso direto; "Alocação por Ativo" e a primeira opcao do menu.
+gog = PlanGoogle()
+show_main_page()
