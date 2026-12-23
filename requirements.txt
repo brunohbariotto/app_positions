@@ -11,6 +11,7 @@ plotly==5.22.0
 cvxpy==1.4.3
 yfinance==1.1.0
 streamlit==1.53.1
+argon2-cffi==25.1.0
 gspread-pandas==3.3.0
 investpy==1.0.8
 ta==0.11.0

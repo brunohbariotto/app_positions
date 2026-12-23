@@ -46,6 +46,29 @@ class PlanGoogle:
         except WorksheetNotFound:
             return pd.DataFrame()
 
+    def _login_worksheet(self):
+        return self.client.open(self.spreadsheetname).worksheet('Login')
+
+    @staticmethod
+    def _login_values(worksheet):
+        # Read strings directly: get_all_records converts numeric passwords and
+        # drops leading zeroes. Row 1 contains headers; the original account is row 2.
+        rows = worksheet.get_all_values()
+        if len(rows) < 2 or len(rows[1]) < 2 or not rows[1][0] or not rows[1][1]:
+            raise ValueError('Aba Login sem credenciais válidas')
+        return rows[1][0], rows[1][1]
+
+    def read_login_credentials(self):
+        return self._login_values(self._login_worksheet())
+
+    def replace_login_password(self, username, previous_password, password_hash):
+        worksheet = self._login_worksheet()
+        # Re-read before writing to avoid overwriting a known credential change.
+        if self._login_values(worksheet) != (username, previous_password):
+            raise ValueError('Credenciais alteradas durante o login; tente novamente')
+        # Only B2 changes. Do not use update_spreadsheet: it displays its payload.
+        worksheet.update_cell(2, 2, password_hash)
+
     def save_oscillator_windows(self, results):
         # Re-read immediately before upsert; never replace the position worksheets.
         _, errors = saved_windows(results)

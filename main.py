@@ -9,6 +9,7 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 from plangoogle import PlanGoogle
+from authentication import render_authentication
 from datetime import datetime, date
 import base64
 import importlib.util
@@ -28,44 +29,10 @@ def _load_local_pages_class():
 Pages = _load_local_pages_class()
 
 
-loginSection = st.container()
-logOutSection = st.container()
-headerSection = st.container()
-
-#Objeto que inicializa, lê e atualiza a planilha do google drive
-gog = PlanGoogle()
 #Objeto que inicializa e cria as páginas do menu principal
 pg = Pages()
 
-df_senha = gog.read_spreadsheet('Login')
-
-def LoggedIn_Clicked(user_name, password):
-    if user_name == str(df_senha.iloc[0,0]) and password == str(df_senha.iloc[0,1]):
-        st.session_state['loggedIn'] = True
-    else:
-        st.session_state['loggedIn'] = False
-        st.sidebar.error("Usuário/Senha Inválido")
-
-def show_login_page():
-    with loginSection:
-        if st.session_state['loggedIn'] == False:
-            st.sidebar.subheader('Login')
-            user_name = st.sidebar.text_input(label = "", value="", placeholder="Usuário")
-            password = st.sidebar.text_input(label = "", value="", placeholder="Senha",type="password")
-            LoginButtonClicked = st.sidebar.button("Login", on_click=LoggedIn_Clicked, args=(user_name,password))
-            
-def LoggedOut_Clicked():
-    st.session_state['loggedIn'] = False
-            
-def show_logout_page():
-    loginSection.empty();
-    with logOutSection:
-        st.sidebar.button("Log out", key="logout", on_click=LoggedOut_Clicked)
-                
-                    
 def show_main_page():
-    st.sidebar.success('Logged In as {}'.format(str(df_senha.iloc[0,0])))
-
     lista_menu = ['Alocação por Ativo', 'Otimização de Janelas', 'Controle de Posição', 'Mercado','Modelos','Carteira', 'Machine Learning', 'Fundamentos']
     lista_tipo = ['Ações', 'Fundos Imob.']
     st.sidebar.subheader('Menu Principal')
@@ -215,47 +182,11 @@ def show_main_page():
         
     if escolha == 'Fundamentos':
         pg.fundamentos()
-        
-        
-
-with headerSection:
-    
-    
-    if 'loggedIn' not in st.session_state:
-        st.session_state['loggedIn'] = False
-
-        pg.curriculo()        
-        # pdf_file = '/curriculum.pdf'
-        
-        # with open(pdf_file, "rb") as pdf_file:
-        #     PDFbyte = pdf_file.read()
-                    
-        # st.download_button(label="Download Curriculum.pdf", key='3',
-        #         data=PDFbyte,
-        #         file_name="curriculum_brunobariotto.pdf",
-        #         mime='application/octet-stream')
-        
-        
-        # with open(pdf_file, "rb") as f:
-        #     base64_pdf = base64.b64encode(f.read()).decode('utf-8')
-
-        # # Embedding PDF in HTML
-        # pdf_display = F'<iframe src="data:application/pdf;base64,{base64_pdf}" width="700" height="1000" type="application/pdf"></iframe>'
-
-        # # Displaying File
-        # st.markdown(pdf_display, unsafe_allow_html=True)
-        
-        show_login_page()
-    else:
-        if st.session_state['loggedIn']:
-            show_logout_page()
-            show_main_page()
-        else:
-            st.header('Curriculum')
-            show_login_page()
-        
 
 
-    
-    
-    
+if render_authentication(PlanGoogle):
+    # Protected spreadsheet data is only loaded after authentication.
+    gog = PlanGoogle()
+    show_main_page()
+else:
+    pg.curriculo()
