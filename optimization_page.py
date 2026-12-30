@@ -30,11 +30,11 @@ def maximum_history(ticker):
 
 def allocation_with_saved_windows(model, prices, configuration, as_of=None):
     """Opt-in only; failed/unconfigured assets retain the original basket result."""
-    result = model.oscilador(prices).copy()
     windows, errors = saved_windows(configuration)
     for error in errors:
         st.warning(error)
     applied = []
+    histories = {}
     for ticker in prices.columns:
         if ticker not in windows:
             continue
@@ -49,17 +49,23 @@ def allocation_with_saved_windows(model, prices, configuration, as_of=None):
             w = windows[ticker]
             if len(history) < max(3 * w.slow, 66):
                 raise ValueError('Histórico insuficiente para aquecer as janelas salvas.')
-            value = allocation_history(history, w).iloc[-1]
+            allocations = allocation_history(history, w)
+            value = allocations.iloc[-1]
             if pd.isna(value):
                 raise ValueError('Não foi possível calcular o percentual atual.')
-            result.loc[ticker, 'pos_osc'] = value
+            histories[ticker] = allocations
             applied.append({'Ticker': ticker, 'slow_dias': w.slow, 'medium_dias': w.medium,
                             'fast_dias': w.fast, 'pos_osc': value,
                             'ultima_cotacao': history.index[-1].date()})
         except Exception as exc:
             st.warning(f'{ticker}: mantida a regra atual. {exc}')
+    if histories:
+        result = model.oscilador(prices, allocation_histories=histories).copy()
+    else:
+        result = model.oscilador(prices).copy()
     if applied:
-        st.caption('Janelas otimizadas aplicadas abaixo. Os gráficos anteriores mostram a regra atual. '
+        st.caption('A tabela Posição Final [%] - Histórico e os percentuais atuais usam as mesmas '
+                   'janelas otimizadas. Os gráficos de sinais e volatilidade mostram a regra original. '
                    'O cálculo otimizado usa todo o histórico disponível até a data final, '
                    'quartis causais e normalização individual por ativo.')
         st.dataframe(pd.DataFrame(applied), use_container_width=True)

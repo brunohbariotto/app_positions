@@ -286,7 +286,7 @@ class Models:
         return currency_position_scaled, ((profit_scaled.subtract(fee_scaled))/volatility), (1.0+profit_scaled.subtract(fee_scaled)/volatility/(50*profit_scaled.shape[1])).fillna(1.0)
         
         
-    def oscilador(self, df_prices):
+    def oscilador(self, df_prices, allocation_histories=None):
         st.subheader('Oscilador')
         
         st.markdown('---')
@@ -481,11 +481,21 @@ class Models:
         
         st.plotly_chart(fig_pos_box_fast)
         
-        final_pos_osc = pd.DataFrame(columns=pos_fast_p.columns)
-        final_pos_osc = (pos_fast_p + pos_medium_p + pos_slow_p).iloc[-1,:]
+        position_history = pos_fast_p + pos_medium_p + pos_slow_p
+        if allocation_histories:
+            # Calculate on the full history, then restrict only the displayed dates.
+            # Include trading dates missing from the basket's calendar, and carry
+            # the last known signal through holidays without filling backwards.
+            display_index = position_history.index
+            for history in allocation_histories.values():
+                display_index = display_index.union(history.index[history.index >= position_history.index.min()])
+            position_history = position_history.reindex(display_index, method='ffill')
+            for ticker, history in allocation_histories.items():
+                position_history[ticker] = history.reindex(display_index, method='ffill')
+        final_pos_osc = position_history.iloc[-1,:].copy()
 
         st.write('Posição Final [%] - Histórico')
-        st.write(pos_fast_p + pos_medium_p + pos_slow_p)
+        st.write(position_history)
         
 
         # Quando o histórico for calculado com BTC-USD, replica o percentual para HASH11.SA.

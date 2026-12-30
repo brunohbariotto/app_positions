@@ -5,7 +5,7 @@ Execute, examine o teste separado e salve os ativos desejados. A aplicação cri
 atualiza a aba `Oscillator_Windows` da planilha `Position_Control`, preservando
 os outros ativos já salvos e as demais abas. Para aplicar, marque **Usar janelas
 otimizadas por ativo** em **Alocação por Ativo**. Desmarcada, a execução original
-permanece intacta; a fórmula em `models.py` não foi modificada.
+permanece intacta.
 
 ## O que os períodos significam
 
@@ -42,8 +42,10 @@ por quartil são os mesmos do legado, incluindo a exposição máxima de 125%.
   até o horizonte escolhido. O horizonte é diagnóstico, não objetivo da busca.
 - “Padrão causal” é 96/48/24 no mesmo motor individual, com o mesmo histórico e
   execução. Não equivale ao backtest do legado, que usa quartis da amostra inteira
-  e normalização conjunta dos ativos. Os gráficos legados na tela de alocação
-  permanecem identificados; a tabela posterior informa os percentuais aplicados.
+  e normalização conjunta dos ativos. Os gráficos de sinais na tela de alocação
+  continuam usando a regra original. A tabela **Posição Final [%] - Histórico**
+  usa as janelas otimizadas dos ativos configurados, tanto em **Classe de Ativos**
+  quanto em **Acoes IBOV**, e sua última linha fornece os percentuais atuais.
 
 As métricas são frações, por exemplo 0,1 = 10%. A simulação é de exposição
 percentual: não modela mudanças do Markowitz, impostos, financiamento da exposição
@@ -68,6 +70,11 @@ histórico. Configuração ausente/inválida, falhas de download ou histórico c
 mantêm o percentual original com aviso. Não se aplicam janelas pesquisadas com
 dados posteriores a uma data final histórica selecionada. Uma configuração
 antiga pode continuar ativa; as datas da pesquisa e da última cotação ficam visíveis.
+
+O histórico percentual é calculado antes do recorte de exibição, preservando o
+aquecimento e os quartis causais. Datas sem negociação repetem o último sinal
+disponível; datas anteriores ao primeiro sinal válido ficam sem percentual.
+Ativos sem otimização válida preservam sua série histórica original.
 
 Para evitar conflitos, não salvar simultaneamente a mesma aba em duas sessões:
 a API atual faz leitura e atualização, sem transação de escrita concorrente.
